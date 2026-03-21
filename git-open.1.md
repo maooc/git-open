@@ -3,7 +3,7 @@
 
 ## SYNOPSIS
 
-`git open` [--issue] [--commit] [--suffix some_suffix] [remote-name] [branch-name]
+`git open` [--issue] [--commit] [--pull-request] [--path] [--suffix some_suffix] [remote-name] [branch-name]
 
 
 ## DESCRIPTION
@@ -20,8 +20,24 @@ git hosting services are supported.
 
 `-i`, `--issue`
   Open the current issue. When the name of the current branch matches the right pattern, 
-  it will open the webpage with that issue. See `EXAMPLES` for more information. 
+  it will open the webpage with that issue. Supported branch name patterns include:
+  `issue/123`, `bugfix-123`, `#123`, `123`, or any branch name containing a number.
+  See `EXAMPLES` for more information. 
   This only works on GitHub, GitLab, Visual Studio Team Services and Team Foundation Server at the moment.
+
+`-r`, `--pull-request`
+  Open the pull request (GitHub) or merge request (GitLab) creation page for the current branch.
+  The URL format varies by platform:
+  - GitHub: `/pull/new/<branch>`
+  - GitLab: `/-/merge_requests/new?merge_request[source_branch]=<branch>`
+  - Bitbucket.org: `/pull-requests/new?source=<branch>&dest=master`
+  - Bitbucket Server: `/pull-requests?create&sourceBranch=<branch>`
+  - VSTS/TFS: `/pullrequestcreate?sourceRef=<branch>&targetRef=master`
+
+`--path`
+  Open the page for the current working directory path (relative to the repository root).
+  This is useful when you want to view the tree/directory view for your current location
+  without manually specifying `--file`.
 
 `-s`, `--suffix` some_suffix
   Append the given suffix to the url
@@ -56,8 +72,22 @@ It opens https://github.com/PROVIDED_REMOTE_USER/CURRENT_REPO/tree/PROVIDED_BRAN
 git open --issue
 ```
 
-If branches use naming convention of `issues/#123`, it opens
+If branches use naming convention of `issue/123`, `bugfix-123`, `#123`, or any name containing a number, it opens
 https://github.com/TRACKED_REMOTE_USER/CURRENT_REPO/issues/123
+
+```sh
+git open --pull-request
+```
+
+It opens the pull/merge request creation page for the current branch, e.g.
+https://github.com/TRACKED_REMOTE_USER/CURRENT_REPO/pull/new/CURRENT_BRANCH
+
+```sh
+git open --path
+```
+
+If currently in a subdirectory within the repository, it opens the tree view for that path, e.g.
+https://github.com/TRACKED_REMOTE_USER/CURRENT_REPO/tree/CURRENT_BRANCH/subdir
 
 ```sh
 git open --suffix pulls

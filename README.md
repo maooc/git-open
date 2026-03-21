@@ -16,15 +16,22 @@ git open -c
 
 git open --issue
 git open -i
-    # If this branch is named like issue/#123, this will open the corresponding
-    # issue in the repo website
+    # If this branch is named like issue/#123, bugfix-123, #123, or any name
+    # containing a number, this will open the corresponding issue in the repo website
+
+git open --pull-request
+git open -r
+    # Open the pull/merge request creation page for the current branch
+
+git open --path
+    # Open the page for the current working directory path (relative to repo root)
 
 git open --print
 git open -p
     # Only print the url at the terminal, but don't open it
 ```
 
-(`git open` works with these [hosted repo providers](#supported-remote-repositories), `git open --issue` currently only works with GitHub, Visual Studio Team Services and Team Foundation Server)
+(`git open` works with these [hosted repo providers](#supported-remote-repositories), `git open --issue` currently only works with GitHub, GitLab, Visual Studio Team Services and Team Foundation Server)
 
 ### Examples
 
@@ -39,8 +46,15 @@ $ git open someremote somebranch
 # opens https://github.com/PROVIDED_REMOTE_USER/CURRENT_REPO/tree/PROVIDED_BRANCH
 
 $ git open --issue
-# If branches use naming convention of issues/#123,
+# If branches use naming convention of issue/123, bugfix-123, #123, etc.
 # opens https://github.com/TRACKED_REMOTE_USER/CURRENT_REPO/issues/123
+
+$ git open --pull-request
+# opens https://github.com/TRACKED_REMOTE_USER/CURRENT_REPO/pull/new/CURRENT_BRANCH
+
+$ git open --path
+# If currently in a subdirectory, opens the tree view for that path
+# e.g., https://github.com/TRACKED_REMOTE_USER/CURRENT_REPO/tree/CURRENT_BRANCH/subdir
 
 $ git open --print
 # prints https://github.com/TRACKED_REMOTE_USER/CURRENT_REPO/tree/CURRENT_BRANCH

@@ -494,6 +494,13 @@ setup() {
     assert_output "https://mybb.domain.com/root/context/projects/~first.last/repos/rrr/browse?at=refs/heads/develop"
 }
 
+@test "bitbucket: Selfhosted Bitbucket Server with ssh:// clone urls" {
+  # https://github.com/paulirish/git-open/pull/174
+  git remote set-url origin "ssh://git@bitbucket.domain.com/ppp/rrr.git"
+  run ../git-open
+  assert_output "https://bitbucket.domain.com/projects/ppp/repos/rrr"
+}
+
 
 ##
 ## GitLab
@@ -752,3 +759,189 @@ Host zero-override
   HostName override.zero.com
   User git
 "
+
+##
+## Pull Request feature
+##
+
+@test "gh: git open --pull-request" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+  git checkout -B "feature-branch"
+  run ../git-open "--pull-request"
+  assert_output "https://github.com/paulirish/git-open/pull/new/feature-branch"
+}
+
+@test "gh: git open -r (short form)" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+  git checkout -B "my-feature"
+  run ../git-open -r
+  assert_output "https://github.com/paulirish/git-open/pull/new/my-feature"
+}
+
+@test "gitlab: git open --pull-request" {
+  git remote set-url origin "git@gitlab.example.com:user/repo.git"
+  git checkout -B "feature-branch"
+  run ../git-open "--pull-request"
+  assert_output "https://gitlab.example.com/user/repo/-/merge_requests/new?merge_request[source_branch]=feature-branch"
+}
+
+@test "gitlab: git open -r (short form)" {
+  git remote set-url origin "git@gitlab.example.com:user/repo.git"
+  git checkout -B "my-feature"
+  run ../git-open -r
+  assert_output "https://gitlab.example.com/user/repo/-/merge_requests/new?merge_request[source_branch]=my-feature"
+}
+
+@test "gitlab.com: git open --pull-request" {
+  git remote set-url origin "git@gitlab.com:user/repo.git"
+  git checkout -B "feature-branch"
+  run ../git-open "--pull-request"
+  assert_output "https://gitlab.com/user/repo/-/merge_requests/new?merge_request[source_branch]=feature-branch"
+}
+
+@test "bitbucket: git open --pull-request" {
+  git remote set-url origin "git@bitbucket.org:user/repo.git"
+  git checkout -B "feature-branch"
+  run ../git-open "--pull-request"
+  assert_output "https://bitbucket.org/user/repo/pull-requests/new?source=feature-branch&dest=master"
+}
+
+@test "bitbucket: git open -r (short form)" {
+  git remote set-url origin "git@bitbucket.org:user/repo.git"
+  git checkout -B "my-feature"
+  run ../git-open -r
+  assert_output "https://bitbucket.org/user/repo/pull-requests/new?source=my-feature&dest=master"
+}
+
+@test "bitbucket-server: git open --pull-request" {
+  git remote set-url origin "https://user@mybb.domain.com/scm/ppp/rrr.git"
+  git checkout -B "feature-branch"
+  run ../git-open "--pull-request"
+  assert_output "https://mybb.domain.com/projects/ppp/repos/rrr/pull-requests?create&sourceBranch=feature-branch"
+}
+
+@test "bitbucket-server: git open -r (short form)" {
+  git remote set-url origin "https://user@mybb.domain.com/scm/ppp/rrr.git"
+  git checkout -B "my-feature"
+  run ../git-open -r
+  assert_output "https://mybb.domain.com/projects/ppp/repos/rrr/pull-requests?create&sourceBranch=my-feature"
+}
+
+@test "vsts: git open --pull-request" {
+  git remote set-url origin "https://gitopen.visualstudio.com/Project/_git/Repository"
+  git checkout -B "feature-branch"
+  run ../git-open "--pull-request"
+  assert_output "https://gitopen.visualstudio.com/Project/_git/Repository/pullrequestcreate?sourceRef=feature-branch&targetRef=master"
+}
+
+@test "vsts: git open -r (short form)" {
+  git remote set-url origin "https://gitopen.visualstudio.com/Project/_git/Repository"
+  git checkout -B "my-feature"
+  run ../git-open -r
+  assert_output "https://gitopen.visualstudio.com/Project/_git/Repository/pullrequestcreate?sourceRef=my-feature&targetRef=master"
+}
+
+@test "aws: git open --pull-request not supported" {
+  git remote set-url origin "https://git-codecommit.us-east-1.amazonaws.com/v1/repos/repo"
+  git checkout -B "feature-branch"
+  run ../git-open "--pull-request"
+  assert_failure
+  assert_output --partial "Pull request feature does not supported on AWS Code Commit"
+}
+
+##
+## --path feature
+##
+
+@test "gh: git open --path in subdirectory" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+  mkdir -p subdir/nested
+  touch subdir/nested/file.txt
+  git add subdir
+  git commit -m "add subdir"
+  pushd subdir >/dev/null
+  run ../../git-open --path
+  popd >/dev/null
+  assert_output "https://github.com/paulirish/git-open/tree/master/subdir"
+}
+
+@test "gh: git open --path with branch" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+  git checkout -B "mybranch"
+  mkdir -p subdir
+  touch subdir/file.txt
+  git add subdir
+  git commit -m "add subdir"
+  pushd subdir >/dev/null
+  run ../../git-open --path
+  popd >/dev/null
+  assert_output "https://github.com/paulirish/git-open/tree/mybranch/subdir"
+}
+
+@test "gh: git open --path at root" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+  git checkout -B "master"
+  run ../git-open --path
+  assert_output "https://github.com/paulirish/git-open/tree/master"
+}
+
+##
+## Enhanced --issue feature
+##
+
+@test "gh: git open --issue with issue/123 format" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+  git checkout -B "issue/123"
+  run ../git-open "--issue"
+  assert_output "https://github.com/paulirish/git-open/issues/123"
+}
+
+@test "gh: git open --issue with bugfix-123 format" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+  git checkout -B "bugfix-123-fix-something"
+  run ../git-open "--issue"
+  assert_output "https://github.com/paulirish/git-open/issues/123"
+}
+
+@test "gh: git open --issue with #123 format" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+  git checkout -B "#123"
+  run ../git-open "--issue"
+  assert_output "https://github.com/paulirish/git-open/issues/123"
+}
+
+@test "gh: git open --issue with 123 format (numeric only)" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+  git checkout -B "123"
+  run ../git-open "--issue"
+  assert_output "https://github.com/paulirish/git-open/issues/123"
+}
+
+@test "gh: git open --issue with feature-456-something format" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+  git checkout -B "feature-456-add-new-feature"
+  run ../git-open "--issue"
+  assert_output "https://github.com/paulirish/git-open/issues/456"
+}
+
+@test "gh: git open --issue fails with no number in branch" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+  git checkout -B "feature-without-issue"
+  run ../git-open "--issue"
+  assert_failure
+  assert_output --partial "Could not extract issue number from branch name"
+}
+
+@test "gitlab: git open --issue with various formats" {
+  git remote set-url origin "git@gitlab.example.com:user/repo.git"
+  git checkout -B "issue/789"
+  run ../git-open "--issue"
+  assert_output "https://gitlab.example.com/user/repo/issues/789"
+}
+
+@test "vsts: git open --issue with enhanced format" {
+  git remote set-url origin "http://tfs.example.com:8080/Project/Folder/_git/Repository"
+  git checkout -B "feature-99-new-thing"
+  run ../git-open "--issue"
+  assert_output "http://tfs.example.com:8080/Project/Folder/_workitems?id=99"
+}
