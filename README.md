@@ -22,6 +22,15 @@ git open -i
 git open --print
 git open -p
     # Only print the url at the terminal, but don't open it
+
+git open --pull-request
+git open -r
+    # Open the pull request / merge request page for the current branch
+    # Supports GitHub, GitLab, Bitbucket, VSTS, AWS CodeCommit
+
+git open --path
+    # Open the current working directory path in the browser
+    # Equivalent to git open --file $(pwd) but relative to repo root
 ```
 
 (`git open` works with these [hosted repo providers](#supported-remote-repositories), `git open --issue` currently only works with GitHub, Visual Studio Team Services and Team Foundation Server)
@@ -47,6 +56,14 @@ $ git open --print
 
 $ git open --suffix pulls
 # opens https://github.com/TRACKED_REMOTE_USER/CURRENT_REPO/pulls
+
+$ git open --pull-request
+$ git open -r
+# opens https://github.com/TRACKED_REMOTE_USER/CURRENT_REPO/pulls (or merge_requests for GitLab)
+
+$ cd subdirectory
+$ git open --path
+# opens https://github.com/TRACKED_REMOTE_USER/CURRENT_REPO/tree/CURRENT_BRANCH/subdirectory
 ```
 
 ## Installation

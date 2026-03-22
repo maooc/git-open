@@ -3,7 +3,7 @@
 
 ## SYNOPSIS
 
-`git open` [--issue] [--commit] [--suffix some_suffix] [remote-name] [branch-name]
+`git open` [--issue] [--commit] [--pull-request] [--path] [--suffix some_suffix] [--file some_file] [remote-name] [branch-name]
 
 
 ## DESCRIPTION
@@ -19,15 +19,25 @@ git hosting services are supported.
   Only tested with GitHub & GitLab.
 
 `-i`, `--issue`
-  Open the current issue. When the name of the current branch matches the right pattern, 
-  it will open the webpage with that issue. See `EXAMPLES` for more information. 
-  This only works on GitHub, GitLab, Visual Studio Team Services and Team Foundation Server at the moment.
+  Open the current issue. Extracts the issue number from various branch name formats:
+  `issue/123`, `bugfix-123`, `#123`, `feature/ISSUE-123`, `123-feature-name`.
+  If the issue number cannot be extracted, a helpful error message is displayed.
+  This works on GitHub, GitLab, Visual Studio Team Services and Team Foundation Server.
 
 `-s`, `--suffix` some_suffix
   Append the given suffix to the url
 
 `-p`, `--print`
   Just print the URL. Do not open it in browser.
+
+`-r`, `--pull-request`
+  Open the pull request (PR) or merge request (MR) page for the current repository.
+  Works with all supported platforms: GitHub (pulls), GitLab (merge_requests),
+  Bitbucket (pull-requests), VSTS (pullrequests), AWS CodeCommit (pullrequests).
+
+`--path`
+  Open the current working directory path in the browser. This is equivalent to
+  using `--file` with the relative path from the repository root.
 
 `-h`
   Show a short help text.
@@ -77,6 +87,25 @@ git open --commit
 
 Supposing that the current sha is `2ddc8d4548d0cee3d714dcf0068dbec5b168a9b2`, it opens
 https://github.com/TRACKED_REMOTE_USER/CURRENT_REPO/commit/2ddc8d4548d0cee3d714dcf0068dbec5b168a9b2
+
+```sh
+git open --pull-request
+git open -r
+```
+
+Opens the pull request page. For GitHub, it opens:
+https://github.com/TRACKED_REMOTE_USER/CURRENT_REPO/pulls
+
+For GitLab, it opens (merge_requests):
+https://gitlab.com/TRACKED_REMOTE_USER/CURRENT_REPO/merge_requests
+
+```sh
+cd src/components
+git open --path
+```
+
+Opens the current directory in the browser:
+https://github.com/TRACKED_REMOTE_USER/CURRENT_REPO/tree/CURRENT_BRANCH/src/components
 
 
 ## SUPPORTED GIT HOSTING SERVICES

@@ -167,6 +167,65 @@ setup() {
   assert_output "https://github.com/paulirish/git-open/commit/${sha}"
 }
 
+@test "gh: git open --pull-request" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+  run ../git-open "--pull-request"
+  assert_output "https://github.com/paulirish/git-open/pulls"
+
+  run ../git-open "-r"
+  assert_output "https://github.com/paulirish/git-open/pulls"
+}
+
+@test "gh: git open --path" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+  git checkout -B "master"
+
+  # Test in root directory (should not add path)
+  run ../git-open "--path"
+  assert_output "https://github.com/paulirish/git-open"
+
+  # Test in subdirectory
+  mkdir -p subdir/test
+  touch subdir/test/file.txt
+  git add subdir
+  git commit -m "add subdir" -q
+
+  cd subdir
+  run ../../git-open "--path"
+  assert_output "https://github.com/paulirish/git-open/tree/master/subdir"
+  cd ..
+}
+
+@test "gh: git open --issue extended formats" {
+  git remote set-url origin "github.com:paulirish/git-open.git"
+
+  # Test issue/123 format
+  git checkout -B "issue/123-fix"
+  run ../git-open "--issue"
+  assert_output "https://github.com/paulirish/git-open/issues/123"
+
+  # Test bugfix-456 format
+  git checkout -B "bugfix-456-something"
+  run ../git-open "--issue"
+  assert_output "https://github.com/paulirish/git-open/issues/456"
+
+  # Test #789 format
+  git checkout -B "#789-feature"
+  run ../git-open "--issue"
+  assert_output "https://github.com/paulirish/git-open/issues/789"
+
+  # Test 10-branch-name format (like GitLab)
+  git checkout -B "10-bump-version"
+  run ../git-open "--issue"
+  assert_output "https://github.com/paulirish/git-open/issues/10"
+
+  # Test no number in branch
+  git checkout -B "feature-no-issue"
+  run ../git-open "--issue"
+  [ "$status" -eq 1 ]
+  assert_output --partial "Could not extract issue number"
+}
+
 @test "gh: git open --suffix anySuffix" {
   run ../git-open "--suffix" "anySuffix"
   assert_output "https://github.com/paulirish/git-open/anySuffix"
@@ -558,6 +617,24 @@ setup() {
   assert_output "https://gitlab.example.com/user/repo/issues/10"
 }
 
+@test "gitlab: pull request" {
+  git remote set-url origin "git@gitlab.example.com:user/repo"
+  run ../git-open "--pull-request"
+  assert_output "https://gitlab.example.com/user/repo/merge_requests"
+
+  run ../git-open "-r"
+  assert_output "https://gitlab.example.com/user/repo/merge_requests"
+}
+
+@test "bitbucket: pull request" {
+  git remote set-url origin "git@bitbucket.org:paulirish/crbug-extension.git"
+  run ../git-open "--pull-request"
+  assert_output "https://bitbucket.org/paulirish/crbug-extension/pull-requests"
+
+  run ../git-open "-r"
+  assert_output "https://bitbucket.org/paulirish/crbug-extension/pull-requests"
+}
+
 ##
 ## Visual Studio Team Services
 ##
@@ -664,6 +741,24 @@ setup() {
   git checkout -B "issues/10"
   run ../git-open "--issue"
   assert_output "https://cnb.cool/repos/repo/-/issues/10"
+}
+
+@test "cnb: pull request" {
+  git remote set-url origin "https://cnb.cool/repos/repo"
+  run ../git-open "--pull-request"
+  assert_output "https://cnb.cool/repos/repo/-/merge_requests"
+
+  run ../git-open "-r"
+  assert_output "https://cnb.cool/repos/repo/-/merge_requests"
+}
+
+@test "vsts: pull request" {
+  git remote set-url origin "https://gitopen.visualstudio.com/Project/_git/Repository"
+  run ../git-open "--pull-request"
+  assert_output "https://gitopen.visualstudio.com/Project/_git/Repository/pullrequests"
+
+  run ../git-open "-r"
+  assert_output "https://gitopen.visualstudio.com/Project/_git/Repository/pullrequests"
 }
 
 teardown() {
